@@ -52,8 +52,11 @@ struct StockRow: View {
                 Text(String(format: "%+.2f%%", stock.change))
                     .foregroundStyle(stock.change >= 0 ? .red : .green)
             }
-            Text(String(format: "支撑 %.2f · 观察 %.2f · 压力 %.2f",
-                        stock.support, stock.watchLine, stock.pressure))
+            Text(stock.cost > 0
+                 ? String(format: "成本 %.3f · 支撑 %.2f · 观察 %.2f · 压力 %.2f",
+                          stock.cost, stock.support, stock.watchLine, stock.pressure)
+                 : String(format: "支撑 %.2f · 观察 %.2f · 压力 %.2f",
+                          stock.support, stock.watchLine, stock.pressure))
                 .font(.caption).foregroundStyle(.secondary)
             Text(signalText)
                 .font(.caption)
