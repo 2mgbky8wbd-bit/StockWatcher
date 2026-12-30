@@ -1,0 +1,63 @@
+import SwiftUI
+
+struct MainTabView: View {
+    @EnvironmentObject var store: WatchStore
+
+    var body: some View {
+        TabView {
+            NavigationStack {
+                List {
+                    Section("行情") {
+                        ForEach(store.stocks) { stock in
+                            StockRow(stock: stock)
+                        }
+                    }
+                }
+                .navigationTitle("自选股")
+                .refreshable { await store.refresh() }
+            }
+            .task { await store.refresh() }
+            .tabItem { Label("自选", systemImage: "chart.line.uptrend.xyaxis") }
+
+            Text("提醒记录开发中")
+                .tabItem { Label("提醒", systemImage: "bell") }
+
+            Text("设置开发中")
+                .tabItem { Label("设置", systemImage: "gear") }
+        }
+    }
+}
+
+struct StockRow: View {
+    let stock: WatchStock
+
+    private var signalText: String {
+        if stock.price <= stock.support { return "跌破支撑，暂不加仓" }
+        if stock.price >= stock.pressure { return "接近压力位，不追涨" }
+        return "观察中"
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Text(stock.name).font(.headline)
+                Spacer()
+                Text(stock.price > 0 ? String(format: "%.2f", stock.price) : "--")
+                    .font(.title3).bold()
+                    .foregroundStyle(stock.change >= 0 ? .red : .green)
+            }
+            HStack {
+                Text(stock.code).foregroundStyle(.secondary)
+                Spacer()
+                Text(String(format: "%+.2f%%", stock.change))
+                    .foregroundStyle(stock.change >= 0 ? .red : .green)
+            }
+            Text(String(format: "支撑 %.2f · 观察 %.2f · 压力 %.2f",
+                        stock.support, stock.watchLine, stock.pressure))
+                .font(.caption).foregroundStyle(.secondary)
+            Text(signalText)
+                .font(.caption)
+                .foregroundStyle(stock.price <= stock.support ? .red : .secondary)
+        }
+    }
+}
