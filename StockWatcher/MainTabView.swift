@@ -9,8 +9,10 @@ struct MainTabView: View {
                 List {
                     Section("行情") {
                         ForEach(store.stocks) { stock in
-                            StockRow(stock: stock)
+                            StockRow(stock: stock, signal: store.signals[stock.code] ?? "观察中")
                         }
+                        Text("更新状态：\(store.lastRefresh)")
+                            .font(.caption).foregroundStyle(.secondary)
                     }
                 }
                 .navigationTitle("自选股")
@@ -30,12 +32,7 @@ struct MainTabView: View {
 
 struct StockRow: View {
     let stock: WatchStock
-
-    private var signalText: String {
-        if stock.price <= stock.support { return "跌破支撑，暂不加仓" }
-        if stock.price >= stock.pressure { return "接近压力位，不追涨" }
-        return "观察中"
-    }
+    let signal: String
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -58,7 +55,7 @@ struct StockRow: View {
                  : String(format: "支撑 %.2f · 观察 %.2f · 压力 %.2f",
                           stock.support, stock.watchLine, stock.pressure))
                 .font(.caption).foregroundStyle(.secondary)
-            Text(signalText)
+            Text(signal)
                 .font(.caption)
                 .foregroundStyle(stock.price <= stock.support ? .red : .secondary)
         }
