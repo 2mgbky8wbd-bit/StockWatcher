@@ -18,8 +18,8 @@ targets:
       path: Info.plist
       properties:
         CFBundleDisplayName: 盯盘助手
-        CFBundleShortVersionString: "3.1.0"
-        CFBundleVersion: "4"
+        CFBundleShortVersionString: "3.2.0"
+        CFBundleVersion: "5"
         UILaunchScreen: {}
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: true
